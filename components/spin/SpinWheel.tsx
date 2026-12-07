@@ -8,7 +8,14 @@ import { PRIZES, pickPrizeIndex, landingRotation, type Prize } from '@/lib/wheel
 
 const SEG = 360 / PRIZES.length
 const R = 182 // segment radius, in the shared -215..215 viewBox
+// Labels stay upright while the disc turns, so each one sweeps every angle
+// inside its slice. They sit where the slice's largest inscribed circle is
+// centred: r = R / (1 + sin(SEG / 2)).
+const LABEL_R = Math.round(R / (1 + Math.sin((SEG * Math.PI) / 360)))
 const STORAGE_KEY = 'stb-wheel-result'
+// Shared by the disc and every label's counter-rotation, so the two cancel
+// out frame for frame and the text never tips over mid-spin.
+const SPIN_TRANSITION = 'transform 6s cubic-bezier(0.15, 0.7, 0.1, 1)'
 
 const point = (deg: number, r: number) => {
   const rad = (deg * Math.PI) / 180
@@ -30,45 +37,48 @@ function readSaved(): string | null {
   }
 }
 
-function SegmentLabel({ prize, index }: { prize: Prize; index: number }) {
+function SegmentLabel({ prize, index, rotation }: { prize: Prize; index: number; rotation: number }) {
   const rows = [
-    ...prize.lines.map((l) => ({ ...l, h: l.big ? 27 : 19 })),
-    ...(prize.glyph ? [{ text: prize.glyph, big: false, h: 24, glyph: true }] : []),
+    ...prize.lines.map((l) => ({ ...l, h: l.big ? 22 : 15 })),
+    ...(prize.glyph ? [{ text: prize.glyph, big: false, h: 19, glyph: true }] : []),
   ]
   const height = rows.reduce((s, r) => s + r.h, 0)
   let y = -height / 2
   const angle = index * SEG
 
-  // Out to the segment's middle, then turned back so every label sits
-  // upright while the wheel is at rest, as on the printed poster.
+  // Out to the segment's middle, then turned back so the label sits upright.
+  // The inner group undoes the disc's own rotation around the label's centre,
+  // which keeps the text upright while spinning and wherever it lands.
   return (
-    <g transform={`rotate(${angle}) translate(0 -120) rotate(${-angle})`} textAnchor="middle">
-      {rows.map((row, k) => {
-        y += row.h
-        const isGlyph = 'glyph' in row
-        if (isGlyph && row.text === 'star') {
+    <g transform={`rotate(${angle}) translate(0 -${LABEL_R}) rotate(${-angle})`} textAnchor="middle">
+      <g style={{ transform: `rotate(${-rotation}deg)`, transition: SPIN_TRANSITION }}>
+        {rows.map((row, k) => {
+          y += row.h
+          const isGlyph = 'glyph' in row
+          if (isGlyph && row.text === 'star') {
+            return (
+              <path
+                key={k}
+                d={LOGO_STAR_PATH}
+                transform={`translate(0 ${y - row.h / 2}) scale(0.6)`}
+                fill="var(--color-gold)"
+              />
+            )
+          }
           return (
-            <path
+            <text
               key={k}
-              d={LOGO_STAR_PATH}
-              transform={`translate(0 ${y - row.h / 2}) scale(0.75)`}
-              fill="var(--color-gold)"
-            />
+              y={y - row.h * 0.25}
+              className="font-serif"
+              fontSize={isGlyph ? 15 : row.big ? 20 : 12.5}
+              fontWeight={row.big ? 600 : 400}
+              fill={isGlyph || (prize.id === 'bogo' && row.big) ? 'var(--color-gold)' : 'var(--color-cream)'}
+            >
+              {row.text}
+            </text>
           )
-        }
-        return (
-          <text
-            key={k}
-            y={y - row.h * 0.25}
-            className="font-serif"
-            fontSize={isGlyph ? 18 : row.big ? 25 : 15.5}
-            fontWeight={row.big ? 600 : 400}
-            fill={isGlyph || (prize.id === 'bogo' && row.big) ? 'var(--color-gold)' : 'var(--color-cream)'}
-          >
-            {row.text}
-          </text>
-        )
-      })}
+        })}
+      </g>
     </g>
   )
 }
@@ -142,7 +152,7 @@ export default function SpinWheel() {
           className="absolute inset-0 h-full w-full"
           style={{
             transform: `rotate(${rotation}deg)`,
-            transition: 'transform 6s cubic-bezier(0.15, 0.7, 0.1, 1)',
+            transition: SPIN_TRANSITION,
           }}
           onTransitionEnd={onSpinEnd}
           aria-hidden="true"
@@ -158,7 +168,7 @@ export default function SpinWheel() {
             />
           ))}
           {PRIZES.map((p, i) => (
-            <SegmentLabel key={p.id} prize={p} index={i} />
+            <SegmentLabel key={p.id} prize={p} index={i} rotation={rotation} />
           ))}
         </svg>
 
