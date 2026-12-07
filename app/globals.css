@@ -20,6 +20,10 @@
   --color-accent: #c4a882; /* light-on-dark only, 7.7:1 on ink */
   --color-accent-ink: #85683a; /* dark-on-light, 4.9:1 on warm-white */
 
+  /* ---- Wheel of Fortune (/spin) --------------------------------------- */
+  --color-jade: #1b4a2e;
+  --color-gold: #d9b56c; /* light-on-dark only */
+
   /* ---- Fonts --------------------------------------------------------- */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
@@ -61,6 +65,17 @@
   --animate-rise: rise 0.9s var(--ease-soft) both;
   --animate-fade: fade 1.2s var(--ease-soft) both;
   --animate-nudge: nudge 2.4s var(--ease-soft) infinite;
+  --animate-twinkle: twinkle 1.6s ease-in-out infinite;
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
 
   @keyframes rise {
     from {

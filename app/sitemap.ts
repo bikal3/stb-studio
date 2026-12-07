@@ -11,6 +11,7 @@ const ROUTES: { path: string; priority: number }[] = [
   { path: '/about', priority: 0.7 },
   { path: '/book', priority: 0.8 },
   { path: '/aftercare', priority: 0.5 },
+  { path: '/spin', priority: 0.5 },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
