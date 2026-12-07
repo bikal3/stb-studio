@@ -32,7 +32,7 @@ function readSaved(): string | null {
 
 function SegmentLabel({ prize, index }: { prize: Prize; index: number }) {
   const rows = [
-    ...prize.lines.map((l) => ({ ...l, h: l.big ? 27 : 18 })),
+    ...prize.lines.map((l) => ({ ...l, h: l.big ? 27 : 19 })),
     ...(prize.glyph ? [{ text: prize.glyph, big: false, h: 24, glyph: true }] : []),
   ]
   const height = rows.reduce((s, r) => s + r.h, 0)
@@ -61,7 +61,7 @@ function SegmentLabel({ prize, index }: { prize: Prize; index: number }) {
             key={k}
             y={y - row.h * 0.25}
             className="font-serif"
-            fontSize={isGlyph ? 18 : row.big ? 25 : 14}
+            fontSize={isGlyph ? 18 : row.big ? 25 : 15.5}
             fontWeight={row.big ? 600 : 400}
             fill={isGlyph || (prize.id === 'bogo' && row.big) ? 'var(--color-gold)' : 'var(--color-cream)'}
           >
@@ -114,20 +114,28 @@ export default function SpinWheel() {
 
   return (
     <div className="flex flex-col items-center">
-      <div aria-live="polite" className="mb-4 flex min-h-12 items-end justify-center">
-        {tries > 0 && (
-          <p
-            key={tries}
-            className="flex animate-rise items-center gap-3 rounded-full border border-gold/40 bg-ink/70 px-5 py-2.5 text-center font-sans text-[0.8125rem] text-cream shadow-[0_0_30px_rgba(217,181,108,0.15)] backdrop-blur-sm"
-          >
-            <LogoStar className="h-3.5 w-3 shrink-0 text-gold" />
-            Already spun. One spin per person.
-            <LogoStar className="h-3.5 w-3 shrink-0 text-gold" />
-          </p>
-        )}
-      </div>
+      {/* On phones the wheel is capped by the screen's height as well as its
+          width, so the whole game fits without scrolling. --spin-chrome (set
+          on the page) is everything stacked above and below it. */}
+      <div className="@container relative aspect-square w-[min(100%,30rem,calc(100svh-var(--spin-chrome,0rem)))]">
+        {/* Floats over the top of the wheel rather than taking a row of its
+            own, then fades away so the pointer shows again. */}
+        <div
+          aria-live="polite"
+          className="pointer-events-none absolute inset-x-0 top-[6%] z-10 flex justify-center px-2"
+        >
+          {tries > 0 && (
+            <p
+              key={tries}
+              className="flex animate-toast items-center gap-2.5 rounded-full border border-gold/50 bg-ink/90 px-4 py-2 text-center font-sans text-[0.8125rem] whitespace-nowrap text-cream shadow-[0_0_30px_rgba(217,181,108,0.25)] backdrop-blur-sm"
+            >
+              <LogoStar className="h-3.5 w-3 shrink-0 text-gold" />
+              Already spun. One spin per person.
+              <LogoStar className="h-3.5 w-3 shrink-0 text-gold" />
+            </p>
+          )}
+        </div>
 
-      <div className="relative aspect-square w-full max-w-[30rem]">
         {/* Rotating disc */}
         <svg
           viewBox="-215 -215 430 430"
@@ -192,26 +200,28 @@ export default function SpinWheel() {
           onClick={spin}
           disabled={spinning}
           aria-disabled={done || undefined}
-          className="absolute top-1/2 left-1/2 flex aspect-square w-[22%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-[0.15em] rounded-full border-2 border-[#7a5a22] bg-[radial-gradient(circle_at_35%_30%,#f9e3a3,#c9a050_60%,#9a7330)] font-serif text-[clamp(1rem,4vw,1.6rem)] font-semibold tracking-wide text-ink shadow-[0_0_20px_rgba(217,181,108,0.5)] transition-transform duration-300 ease-soft hover:scale-105 disabled:cursor-wait disabled:hover:scale-100 aria-disabled:opacity-80"
+          className="absolute top-1/2 left-1/2 flex aspect-square w-[22%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-[0.15em] rounded-full border-2 border-[#7a5a22] bg-[radial-gradient(circle_at_35%_30%,#f9e3a3,#c9a050_60%,#9a7330)] font-serif text-[5.4cqw] font-semibold tracking-wide text-ink shadow-[0_0_20px_rgba(217,181,108,0.5)] transition-transform duration-300 ease-soft hover:scale-105 disabled:cursor-wait disabled:hover:scale-100 aria-disabled:opacity-80"
         >
           <span className="leading-none">{spinning ? '…' : 'SPIN'}</span>
           <LogoStar className="h-[0.55em] w-[0.45em] text-ink/80" />
         </button>
       </div>
 
-      <div aria-live="polite" className="mt-10 min-h-32 max-w-md text-center">
+      <div aria-live="polite" className="mt-3 min-h-[6.25rem] max-w-md text-center sm:mt-10 sm:min-h-32">
         {shown?.kind === 'win' && (
           <>
             <p className="text-eyebrow font-sans font-medium uppercase text-gold">You won</p>
-            <p className="mt-3 font-serif text-h2 font-light text-balance">{shown.name}</p>
-            <p className="mt-4 font-sans text-[0.9375rem] text-mist">
+            <p className="mt-1.5 font-serif text-h3 font-light text-balance sm:mt-3 sm:text-h2">
+              {shown.name}
+            </p>
+            <p className="mt-4 hidden font-sans text-[0.9375rem] text-mist sm:block">
               Send it to the studio on WhatsApp to claim. One spin per person.
             </p>
             <a
               href={whatsappUrl(`Hi STB Studio! I spun the Wheel of Fortune and won ${shown.name}.`)}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonClasses({ variant: 'solid-light', className: 'mt-6' })}
+              className={buttonClasses({ variant: 'solid-light', className: 'mt-3 py-3 sm:mt-6' })}
             >
               Claim on WhatsApp
               <ButtonArrow />
@@ -224,7 +234,7 @@ export default function SpinWheel() {
         {shown?.kind === 'lose' && (
           <>
             <p className="font-serif text-h3 font-light">Oops, not this time.</p>
-            <p className="mt-3 font-sans text-[0.9375rem] text-mist">
+            <p className="mt-2 font-sans text-[0.9375rem] text-mist sm:mt-3">
               Thanks for playing. Your next tattoo is still waiting.
             </p>
           </>

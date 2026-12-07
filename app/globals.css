@@ -66,6 +66,23 @@
   --animate-fade: fade 1.2s var(--ease-soft) both;
   --animate-nudge: nudge 2.4s var(--ease-soft) infinite;
   --animate-twinkle: twinkle 1.6s ease-in-out infinite;
+  --animate-toast: toast 3.6s var(--ease-soft) both;
+
+  @keyframes toast {
+    0% {
+      opacity: 0;
+      transform: translateY(-0.5rem) scale(0.96);
+    }
+    10%,
+    82% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-0.25rem);
+    }
+  }
 
   @keyframes twinkle {
     0%,
@@ -188,6 +205,14 @@
     .reveal {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  /* The global reduced-motion rule shortens every animation to ~0ms, which
+     would end the toast already faded out. Keep it on screen instead. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-toast {
+      animation-name: none !important;
     }
   }
 

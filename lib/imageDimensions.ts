@@ -41,6 +41,7 @@ const imageDimensions: Record<string, ImageDimensions> = {
   '/images/floral/IMG_8883.jpg': { width: 1320, height: 1278 },
   '/images/floral/IMG_8885.jpg': { width: 1320, height: 1622 },
   '/images/logo-main.png': { width: 512, height: 512 },
+  '/images/logo-mark.png': { width: 512, height: 512 },
   '/images/micro-realism/IMG_8808.jpg': { width: 1320, height: 1654 },
   '/images/micro-realism/IMG_8809.jpg': { width: 1320, height: 1637 },
   '/images/micro-realism/IMG_8812.jpg': { width: 1320, height: 1424 },
