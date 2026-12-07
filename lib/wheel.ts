@@ -29,10 +29,10 @@ export const PRIZES: Prize[] = [
     kind: 'retry',
   },
   {
-    id: 'lighter-holder',
+    id: 'goodies',
     glyph: '✦',
-    lines: [{ text: 'Lighter', big: true }, { text: 'Holder', big: true }],
-    name: 'a free lighter holder',
+    lines: [{ text: 'Free', big: true }, { text: 'Goodies', big: true }],
+    name: 'free studio goodies',
     weight: 10,
     kind: 'win',
   },
