@@ -15,6 +15,11 @@ const LABEL_R = Math.round(R / (1 + Math.sin((SEG * Math.PI) / 360)))
 const STORAGE_KEY = 'stb-wheel-result'
 // Shared by the disc and every label's counter-rotation, so the two cancel
 // out frame for frame and the text never tips over mid-spin.
+// Two chasing arrows (Lucide's refresh-cw, ISC), drawn in gold so Spin Again
+// matches the monogram stars instead of using a blue emoji. 24 x 24 box.
+const REPEAT_PATH =
+  'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5' +
+  'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5'
 const SPIN_TRANSITION = 'transform 6s cubic-bezier(0.15, 0.7, 0.1, 1)'
 
 const point = (deg: number, r: number) => {
@@ -62,6 +67,20 @@ function SegmentLabel({ prize, index, rotation }: { prize: Prize; index: number;
                 d={LOGO_STAR_PATH}
                 transform={`translate(0 ${y - row.h / 2}) scale(0.6)`}
                 fill="var(--color-gold)"
+              />
+            )
+          }
+          if (isGlyph && row.text === 'repeat') {
+            return (
+              <path
+                key={k}
+                d={REPEAT_PATH}
+                transform={`translate(0 ${y - row.h / 2}) scale(0.72) translate(-12 -12)`}
+                fill="none"
+                stroke="var(--color-gold)"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
             )
           }
