@@ -2,7 +2,8 @@ export type Prize = {
   id: string
   /** Lines drawn on the segment, outermost first. `big` lines are the headline. */
   lines: { text: string; big?: boolean }[]
-  glyph?: string
+  /** 'star' draws the monogram star; anything else is drawn as text. */
+  glyph?: 'star' | string
   /** How the result reads in the panel and the WhatsApp claim message. */
   name: string
   /** Relative odds. They sum to 100 so each one reads as a percentage. */
@@ -15,7 +16,7 @@ export const PRIZES: Prize[] = [
   {
     id: '15-off',
     lines: [{ text: '15% OFF', big: true }, { text: 'for your' }, { text: 'first tattoo' }],
-    glyph: '✦',
+    glyph: 'star',
     name: '15% off your first tattoo',
     weight: 10,
     kind: 'win',
@@ -30,7 +31,7 @@ export const PRIZES: Prize[] = [
   },
   {
     id: 'goodies',
-    glyph: '✦',
+    glyph: 'star',
     lines: [{ text: 'Free', big: true }, { text: 'Goodies', big: true }],
     name: 'free studio goodies',
     weight: 10,
@@ -39,7 +40,7 @@ export const PRIZES: Prize[] = [
   {
     id: '5-off',
     lines: [{ text: '5% OFF', big: true }, { text: 'for your' }, { text: 'first tattoo' }],
-    glyph: '✦',
+    glyph: 'star',
     name: '5% off your first tattoo',
     weight: 20,
     kind: 'win',
@@ -47,7 +48,7 @@ export const PRIZES: Prize[] = [
   {
     id: 'bogo',
     lines: [{ text: 'Buy 1 Get 1' }, { text: 'FREE', big: true }, { text: 'Tattoo' }],
-    glyph: '✦',
+    glyph: 'star',
     name: 'Buy 1 Get 1 free tattoo',
     weight: 2,
     kind: 'win',

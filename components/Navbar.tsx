@@ -13,6 +13,9 @@ const NAV_LINKS = [
   { href: '/about', label: 'About' },
 ]
 
+/** Pages that sit on an ink surface from the top, so the bar goes dark too. */
+const DARK_PAGES = ['/spin']
+
 function Wordmark({ inverted }: { inverted: boolean }) {
   return (
     <span
@@ -64,6 +67,8 @@ export default function Navbar() {
   // The home page opens with a full-bleed video, so the bar floats over it
   // until the first scroll. Every other page needs the solid bar immediately.
   const overlayMode = pathname === '/' && !scrolled && !open
+  const darkBar = DARK_PAGES.includes(pathname)
+  const inverted = overlayMode || darkBar
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -100,9 +105,11 @@ export default function Navbar() {
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
         overlayMode
           ? 'bg-transparent border-b border-transparent'
-          : 'bg-warm-white/90 backdrop-blur-md border-b border-warm-grey'
+          : darkBar
+            ? 'bg-ink/85 backdrop-blur-md border-b border-ink-soft'
+            : 'bg-warm-white/90 backdrop-blur-md border-b border-warm-grey'
       }`}
-      style={overlayMode ? ({ '--focus-ring': 'var(--color-accent)' } as React.CSSProperties) : undefined}
+      style={inverted ? ({ '--focus-ring': 'var(--color-accent)' } as React.CSSProperties) : undefined}
     >
       <nav
         aria-label="Main"
@@ -111,7 +118,7 @@ export default function Navbar() {
         <Link href="/" onClick={close} className="flex min-w-0 items-center gap-3">
           <span
             className={`relative block h-10 w-10 flex-shrink-0 overflow-hidden rounded-full border transition-colors duration-300 ${
-              overlayMode ? 'border-warm-white/35' : 'border-warm-grey'
+              inverted ? 'border-warm-white/35' : 'border-warm-grey'
             }`}
           >
             {/* Eager, not preloaded: at 40px it is never the LCP, so it should
@@ -125,7 +132,7 @@ export default function Navbar() {
               loading="eager"
             />
           </span>
-          <Wordmark inverted={overlayMode} />
+          <Wordmark inverted={inverted} />
         </Link>
 
         {/* Desktop links */}
@@ -139,7 +146,7 @@ export default function Navbar() {
                 after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0
                 after:bg-current after:transition-transform after:duration-300 after:ease-soft
                 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 ${
-                  overlayMode
+                  inverted
                     ? 'text-warm-white/80 hover:text-warm-white aria-[current=page]:text-warm-white'
                     : 'text-muted hover:text-ink aria-[current=page]:text-ink'
                 }`}
@@ -151,7 +158,7 @@ export default function Navbar() {
             href="/book"
             aria-current={isActive('/book') ? 'page' : undefined}
             className={`${buttonClasses({
-              variant: overlayMode ? 'outline-light' : 'solid',
+              variant: inverted ? 'outline-light' : 'solid',
               size: 'sm',
             })} ml-3`}
           >
@@ -166,7 +173,7 @@ export default function Navbar() {
           aria-label="Open menu"
           aria-expanded={open}
           className={`flex h-11 w-11 -mr-2 items-center justify-center transition-colors duration-300 md:hidden ${
-            overlayMode ? 'text-warm-white' : 'text-ink'
+            inverted ? 'text-warm-white' : 'text-ink'
           }`}
         >
           <MenuIcon open={false} />

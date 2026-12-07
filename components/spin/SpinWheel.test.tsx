@@ -8,7 +8,7 @@ describe('SpinWheel', () => {
   it('shows the prize when the wheel stops, then locks', () => {
     jest.spyOn(Math, 'random').mockReturnValue(0) // first segment, 15% off
     const { container } = render(<SpinWheel />)
-    const button = screen.getByRole('button', { name: 'SPIN' })
+    const button = screen.getByRole('button', { name: /spin/i })
 
     fireEvent.click(button)
     fireEvent.transitionEnd(container.querySelector('svg')!)
@@ -18,8 +18,13 @@ describe('SpinWheel', () => {
       'href',
       expect.stringContaining('wa.me'),
     )
-    expect(screen.getByRole('button')).toBeDisabled()
     expect(localStorage.getItem('stb-wheel-result')).toBe('15-off')
+
+    // A second tap explains the one-spin rule instead of spinning.
+    expect(screen.queryByText(/already spun/i)).not.toBeInTheDocument()
+    fireEvent.click(button)
+    expect(screen.getByText(/already spun/i)).toBeInTheDocument()
+    expect(screen.getByText('15% off your first tattoo')).toBeInTheDocument()
   })
 
   it('lets "Spin Again" spin again', () => {
@@ -30,7 +35,7 @@ describe('SpinWheel', () => {
     fireEvent.transitionEnd(container.querySelector('svg')!)
 
     expect(screen.getByText(/spin again!/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'SPIN' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /spin/i })).toBeEnabled()
     expect(localStorage.getItem('stb-wheel-result')).toBeNull()
   })
 })
