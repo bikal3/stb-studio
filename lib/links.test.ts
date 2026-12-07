@@ -2,7 +2,7 @@ import { whatsappUrl, bookingMailtoUrl, BOOKING_EMAIL } from '@/lib/links'
 
 describe('whatsappUrl', () => {
   it('returns a wa.me URL built from the studio phone number', () => {
-    expect(whatsappUrl()).toBe('https://wa.me/9779762111193')
+    expect(whatsappUrl()).toBe('https://wa.me/9779765164458')
   })
 
   it('includes an encoded pre-filled message when provided', () => {

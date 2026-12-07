@@ -1,9 +1,9 @@
 export const BOOKING_EMAIL = "stbstudio.np@gmail.com";
 
 /** E.164, for `tel:` links and structured data. */
-export const STUDIO_PHONE = "+9779762111193";
+export const STUDIO_PHONE = "+9779765164458";
 /** Grouped the way a Nepali mobile number is normally written. */
-export const STUDIO_PHONE_DISPLAY = "+977 9762111193";
+export const STUDIO_PHONE_DISPLAY = "+977 9765164458";
 
 export function whatsappUrl(message?: string): string {
   // wa.me takes the E.164 digits without the leading `+`.
